@@ -15,7 +15,10 @@ int main() {
             if ((newChar = getchar()) != '\n' && newChar != EOF) { // Checks for '\n' or EOF to get characters out of stdin and prevent infinite loops
                 printf("Incorrect input, try again\n");
 
-                while ((newChar = getchar()) != '\n' && newChar != EOF); // Checks for '\n' or EOF to get characters out of stdin and prevent infinite loops
+                // Checks for '\n' or EOF to get characters out of stdin and prevent infinite loops
+                while (newChar != '\n' && newChar != EOF) {
+                    newChar = getchar();
+                }
                 continue;
             }
 
@@ -27,7 +30,7 @@ int main() {
         } else {
             printf("Incorrect input, try again\n");
 
-            while ((newChar = getchar()) != '\n' && newChar != EOF); // Checks for '\n' or EOF to get characters out of stdin and prevent infinite loops
+            while ((newChar = getchar()) != '\n' && newChar != EOF); // Compact version of the same while loop as above
 
         }
 
