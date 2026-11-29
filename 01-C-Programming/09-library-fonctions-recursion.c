@@ -2,7 +2,7 @@
 #include <math.h> // Includes sqrt(),  pow(), cbrt() etc. (also includes logs and trigonometric functions)
 #include <ctype.h> // Includes toupper(), tolower(), isaplha() etc.
 
-int factorial();
+int factorial(int n);
 
 int main() {
 
@@ -18,7 +18,7 @@ int main() {
     printf("Round up: %.2lf\n", ceil(num3));
     printf("Round down : %.2lf\n", floor(num3));
     printf("Round nearest: %.2lf\n", round(num3)); // rounds away from 0
-    printf("Floating-piint remainder: %.2lf\n", fmod(num3, num4));
+    printf("Floating-point remainder: %.2lf\n", fmod(num3, num4));
 
     // Functions from <ctype.h>
     char alpha = 'e';
@@ -38,7 +38,7 @@ int main() {
     // Recursive functions (functions that call themselves)
     int number, result;
 
-    printf("Enter a positive intager: ");
+    printf("Enter a positive integer: ");
     scanf("%d", &number);
 
     result = factorial(number);
@@ -49,7 +49,7 @@ int main() {
 
 int factorial(int n) {
 
-    // For recursive functions, include if/else to prevent infinite calling
+    // For recursive functions, always include if/else to prevent infinite calling
     if (n != 0) {
         // Function calls itself
         return n * factorial(n-1); // Holds n and waits for sum(n-1)
