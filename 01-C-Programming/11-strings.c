@@ -29,7 +29,7 @@ int main() {
     printf("Copied name: %s\n", copy);
 
     printf("Comparison check: %d\n", strcmp(name, copy)); // Compares 2 functions
-    printf("Name and copy: %s\n", strcat(name, copy)); // Combines 2 strings together
+    printf("Name and copy: %s\n", strcat(name, copy)); // Combines 2 strings together, stores value in fisrt string
 
     if (strlen(name) > 7) {
         printf("Long name\n");
