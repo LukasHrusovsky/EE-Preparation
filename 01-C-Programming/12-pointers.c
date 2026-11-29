@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h> // includes strtod() to convert string to a double
 
+int* findValue(int *num, int *num2, int *sum);
 int main() {
 
     char buffer[20];
@@ -41,7 +42,20 @@ int main() {
             largest = *(numbers + i);
         }
     }
-    printf("Largest %d\n", largest);
+    printf("Largest: %d\n", largest);
+
+    // Pointers and functions
+    int number1 = 3;
+    int number2 = 6;
+    int sum;
+    int *address = findValue(&number1, &number2, &sum);
+    printf("Product: %d at address %p\n", *address, address);
 
     return 0;
+}
+
+int* findValue(int *num1, int *num2, int *sum) {
+
+    *sum = *num1 * *num2;
+    return sum;
 }
