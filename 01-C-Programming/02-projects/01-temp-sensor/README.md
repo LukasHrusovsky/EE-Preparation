@@ -18,6 +18,7 @@ It monitors temperature changes, identifies readings outside predefined threshol
 6. Calculates and displays the average temperature after all readings are generated.
 
 ## Example Output
+<img width="285" height="219" alt="temperature-simulator" src="https://github.com/user-attachments/assets/8455e7d2-5467-4306-9069-1e925d3aef94" />
 
 ## Future Improvements
  - Implement multiple simulated sensors.
