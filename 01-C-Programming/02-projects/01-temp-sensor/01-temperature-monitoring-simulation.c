@@ -10,7 +10,7 @@ int main() {
 
     double min = 15.00;
     double max = 30.00;
-    double changeMult = 2.3;
+    double changeMult = .7     ;
     double reading[100] = {((double)rand() / RAND_MAX) * (max - min) + min};
 
     double total = reading[0];
