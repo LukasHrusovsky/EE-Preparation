@@ -13,7 +13,8 @@ A 2D inverse kinematics calculation program written in C. The program calculates
 5. Displays required angles, and checks by printing the position
 
 ## Example Output
-<img width="285" height="219" alt="temperature-simulator" src="https://github.com/user-attachments/assets/8455e7d2-5467-4306-9069-1e925d3aef94" />
+<img width="350" height="145" alt="Screenshot 2026-12-06 100039" src="https://github.com/user-attachments/assets/63390d26-0a05-403d-9bcf-5510ef21d6d2" />
+
 
 ## Future Improvements
  - Implement another dimension to get 3D inverse kinematics.
