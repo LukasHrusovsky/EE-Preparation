@@ -13,7 +13,8 @@ A 2D inverse kinematics calculation program written in C. The program calculates
 5. Displays required angles, and checks by printing the position
 
 ## Example Output
-<img width="350" height="145" alt="Screenshot 2026-12-06 100039" src="https://github.com/user-attachments/assets/63390d26-0a05-403d-9bcf-5510ef21d6d2" />
+<img width="346" height="169" alt="Screenshot 2026-12-06 100510" src="https://github.com/user-attachments/assets/90a341e9-741e-4929-98af-aa9981d7bb76" />
+
 
 
 ## Future Improvements
