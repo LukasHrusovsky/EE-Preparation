@@ -19,7 +19,7 @@ A 2D inverse kinematics calculation program written in C. The program calculates
 
 ## Future Improvements
  - Implement another dimension to get 3D inverse kinematics.
- - Allow user choose approach angle.
+ - Allow user to choose approach angle.
  - Save results to a CSV file.
  - Eventually connect the program to a physical robotic arm using an ESP32.
 
