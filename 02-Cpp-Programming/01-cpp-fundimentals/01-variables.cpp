@@ -1,12 +1,16 @@
 #include <iostream>
+#include <cmath>
 
 using namespace std; // allows us to remuve std::
 
 int main() {
     
     const double pi = 3.14; // const keyword to make constants (nevert able to change)
-    double radius = 5;
-    double circArea = pi * (radius * radius);
+    std::cout << "Radius of a circle: ";
+    double radius{};
+    std::cin >> radius;
+    double circArea = pi * pow(radius, 2);
+    std::cout << radius << endl;
 
     int age = 17;
     int newAge = 0;
@@ -22,7 +26,27 @@ int main() {
     cout << "Total Sales: $" << sales << endl
          << "State Tax: $" << stateTax << endl
          << "County Tax: $" << countyTax << endl
-         << "Total Tax: $" << (stateTax + countyTax);
+         << "Total Tax: $" << (stateTax + countyTax) << endl;
+
+    std::cout << "Enter a temperature in Fahrenheit: ";
+    double tempF{};
+
+    std::cin >> tempF; // Use cin for input
+    double tempC = ((tempF - 32) * (5.0/9));
+
+    std::cout << "Temperature in Celsius:" << tempC << std::endl;
+
+    double result = floor(1.3);
+    result = pow(2, 3);
+
+    int number = 0b11111111;
+    std::cout << number << endl;
+    number = 0xff;
+    std::cout << number;
+
+    int number2 = 1'000'000;
+    short number3 = number2; // This will narrow down number2
+    std::cout << number3;
 
     return 0;
 }

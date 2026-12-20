@@ -67,7 +67,7 @@ int main () {
 
 double getDoubleInput(char message[], double minValue) {
 
-         while(1) {
+    while(1) {
 
         printf("%s", message);
         int newChar;
@@ -87,7 +87,7 @@ double getDoubleInput(char message[], double minValue) {
             }
 
             if(input < minValue) {
-                printf("Only positive integers allowed, try again\n");
+                printf("Only positive numbers allowed, try again\n");
                 continue;
             }
             return input;
