@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <fstream>
 #include <sstream>
+#include <map>
 
 std::string menu();
 std::string getCategory(std::string categoryType);
@@ -18,6 +19,7 @@ struct Transaction {
     std::string description;
 };
 void displayTransactions(const std::vector<Transaction>& transactions);
+void displaySummary(const std::vector<Transaction>& transactions);
 
 void saveTransactions(const std::vector<Transaction>& transactions);
 void loadTransactions(std::vector<Transaction>& transactions, double& total); // Note no cost because vector needs to be altered
@@ -109,11 +111,15 @@ int main() {
             continue;
 
         } else if (input == "4") {
+            displaySummary(transactions);
+            continue;
+        
+        }else if (input == "5") {
             std::cout << "Have a Great day!";
             saveTransactions(transactions);
             break;
+        }
     }
-}
     return 0;
 }
 
@@ -127,10 +133,11 @@ std::string menu() {
               << "1. Add income \n"
               << "2. Add expense \n"
               << "3. View transaction history \n"
-              << "4. Exit \n" << '\n'
+              << "4. View transaction summary \n"
+              << "5. Exit \n" << '\n'
               << "Select: ";
               std::cin >> getInput;
-              if(getInput == "1" || getInput == "2" || getInput == "3" || getInput == "4") {
+              if(getInput == "1" || getInput == "2" || getInput == "3" || getInput == "4" || getInput == "5") {
                 return getInput;
               } else {
                 std::cout << "Invalid Input, please only type an intager 1-4 \n";
@@ -247,14 +254,17 @@ void displayTransactions(const std::vector<Transaction>& transactions){
 
 }
 
+// Save the transactions vector for later use
 void saveTransactions(const std::vector<Transaction>& transactions) {
     std::ofstream outFile("transactions.txt");
 
+    // Verify file is open
     if(!outFile.is_open()) {
         std::cerr << "File failed to open \n";
         return;
     }
 
+    // Iterates through the vector and saves important data into a file called transactions.txt
     for (std::size_t i = 0; i < transactions.size(); i++){ // const Transaction& transaction : transactions
             outFile   << transactions[i].type
                       << "," << std::fixed << std::setprecision(2) << transactions[i].amount
@@ -265,13 +275,13 @@ void saveTransactions(const std::vector<Transaction>& transactions) {
     outFile.close();
 }
 
+// Used to load information from previous runs
 void loadTransactions(std::vector<Transaction>& transactions, double& total) {
     std::ifstream inFile("transactions.txt");
     std::string line;
     total = 0;
 
     if(!inFile.is_open()) {
-        std::cerr << "File failed to open \n";
         return;
     }
 
@@ -310,4 +320,46 @@ void loadTransactions(std::vector<Transaction>& transactions, double& total) {
 
     inFile.close();
     
+}
+
+void displaySummary(const std::vector<Transaction>& transactions) {
+
+    double incomeTotal = 0;
+    double expenseTotal= 0;
+    std::map<std::string, double> expenses;
+    std::map<std::string, double> income;
+
+    //
+    for(const Transaction& transaction : transactions) {
+        if(transaction.type == "Income") {
+            incomeTotal += transaction.amount;
+            income[transaction.category] += transaction.amount;
+        } else if(transaction.type == "Expense") {
+            expenseTotal += transaction.amount;
+            expenses[transaction.category] += transaction.amount;
+        } else {
+            continue;
+        }
+    }
+
+    std::cout << "===== FINANCIAL SUMMARY ===== \n"
+              << "\nINCOME\n";
+
+    for (const auto& entry : income) {
+        std::cout << entry.first << " $" << std::fixed << std::setprecision(2) << entry.second << '\n';
+    }
+    std::cout << "Total: $" << std::fixed << std::setprecision(2) << incomeTotal
+              << "\nEXPENSES\n";
+
+    for (const auto& entry : expenses) {
+        std::cout << entry.first << " $" << std::fixed << std::setprecision(2) << entry.second << '\n';
+    }
+    std::cout << "Total: $" << expenseTotal
+              << "\n\nNet Total: $" << incomeTotal - expenseTotal;
+
+    std::cout << "\n Press Enter to return to menu \n";
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get(); 
+
+
 }
