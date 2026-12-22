@@ -3,10 +3,13 @@
 #include <vector>
 #include <limits>
 #include <cstddef>
+#include <stdexcept>
+#include <iomanip>
+#include <fstream>
+#include <sstream>
 
 std::string menu();
-std::string getCategory();
-std::string getCategoryExpense();
+std::string getCategory(std::string categoryType);
 
 struct Transaction {
     std::string type;
@@ -16,34 +19,51 @@ struct Transaction {
 };
 void displayTransactions(const std::vector<Transaction>& transactions);
 
+void saveTransactions(const std::vector<Transaction>& transactions);
+void loadTransactions(std::vector<Transaction>& transactions, double& total); // Note no cost because vector needs to be altered
+
 
 int main() {
 
     double total = 0;
     double value{};
     std::string input{};
+    bool validNum = false;
 
     std::vector<Transaction> transactions;
+    loadTransactions(transactions, total);
 
     // Main loop, used to store history, add expenses and income
     std::cout << "--- Welcome --- \n";
     while (1) {
         input = menu();
         Transaction newTransaction;
+        validNum = false;
 
         if (input == "1") {
 
             newTransaction.type = "Income";
 
-            std::cout << "Enter Income Amount: ";
-            std::cin >> value;
+            while(!validNum){
+
+                std::cout << "Enter Income Amount: ";
+                std::cin >> value;
+                if(std::cin.fail() || value <= 0) {
+                    std::cout << "Invalid Input, Try again \n";
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    continue;
+                } else {
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    validNum = true;
+                }
+            }
             newTransaction.amount = value;
             total += value;
 
-            newTransaction.category = getCategoryIncome();
+            newTransaction.category = getCategory(newTransaction.type);
 
             std::cout << "Enter Income Description: ";
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::getline(std::cin, newTransaction.description);
             std::cout << "New Balance: " << total << "\n \n";
 
@@ -55,17 +75,28 @@ int main() {
 
             newTransaction.type = "Expense";
 
-            std::cout << "Enter Expense Amount: ";
-            std::cin >> value;
+            while(!validNum){
+                std::cout << "Enter Expense Amount: ";
+                std::cin >> value;
+                if(std::cin.fail() || value <= 0) {
+                    std::cout << "Invalid Input, Try again \n";
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    continue;
+                } else {
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    validNum = true;
+                }
+            }
+
             newTransaction.amount = value;
             total -= value;
 
-            newTransaction.category = getCategoryExpense();
+            newTransaction.category = getCategory(newTransaction.type);
 
             std::cout << "Enter Expense Description: ";
 
             // Used to clear everything before getline() so it doesn't get skipped over from remaining '\n'
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::getline(std::cin, newTransaction.description); // Used when spaces should be included
             std::cout << "New Balance: " << total << "\n \n";
 
@@ -79,48 +110,54 @@ int main() {
 
         } else if (input == "4") {
             std::cout << "Have a Great day!";
+            saveTransactions(transactions);
             break;
-
-        } else {
-            std::cout << "Incorrect input, try again \n";
-            continue;
-        }
-
     }
-
+}
     return 0;
 }
 
 std::string menu() {
 
     std::string getInput;
-    
-    std::cout << "Please select an option: \n"
+
+    while(1) {
+
+        std::cout << "Please select an option: \n"
               << "1. Add income \n"
               << "2. Add expense \n"
               << "3. View transaction history \n"
               << "4. Exit \n" << '\n'
               << "Select: ";
               std::cin >> getInput;
-              return getInput;
+              if(getInput == "1" || getInput == "2" || getInput == "3" || getInput == "4") {
+                return getInput;
+              } else {
+                std::cout << "Invalid Input, please only type an intager 1-4 \n";
+                continue;
+              }
+
+    }
+    
 }
 
 
 // Used to get exact category output form user
-std::string getCategoryIncome() {
+std::string getCategory(std::string categoryType) {
 
     std::string getInput;
     std::string output;
-    
-              while (1) {
+    if(categoryType == "Income") {
 
-                  std::cout << "Please select an option: \n"
-              << "1. Salary \n"
-              << "2. Bonus \n"
-              << "3. Investments \n"
-              << "4. Other \n" << '\n'
-              << "Select: ";
-              std::cin >> getInput;
+        while (1) {
+
+            std::cout << "Please select an option: \n"
+                << "1. Salary \n"
+                << "2. Bonus \n"
+                << "3. Investments \n"
+                << "4. Other \n" << '\n'
+                << "Select: ";
+                std::cin >> getInput;
 
               
                 if (getInput == "1") {
@@ -141,24 +178,20 @@ std::string getCategoryIncome() {
                 }
 
               }
+              std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
               return output;
 
-}
+    } else if(categoryType == "Expense") {
 
-std::string getCategoryExpense() {
+        while (1) {
 
-    std::string getInput;
-    std::string output;
-    
-              while (1) {
-
-                  std::cout << "Please select an option: \n"
-              << "1. Housing \n"
-              << "2. Transportation \n"
-              << "3. Food \n"
-              << "4. Other \n" << '\n'
-              << "Select: ";
-              std::cin >> getInput;
+            std::cout << "Please select an option: \n"
+                << "1. Housing \n"
+                << "2. Transportation \n"
+                << "3. Food \n"
+                << "4. Other \n" << '\n'
+                << "Select: ";
+                std::cin >> getInput;
 
               
                 if (getInput == "1") {
@@ -179,7 +212,12 @@ std::string getCategoryExpense() {
                 }
 
               }
+              std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
               return output;
+    } else {
+
+        throw std::invalid_argument("Must be Income or Expense");
+    }
 
 }
 
@@ -192,14 +230,84 @@ void displayTransactions(const std::vector<Transaction>& transactions){
     } else {
 
         // Itterates through each element without the use of i and indexes
-        for (const Transaction& transaction : transactions){
-            std::cout << transaction.type
-                      << ": $" << transaction.amount
-                      << "   " << transaction.category
-                      << "   " << transaction.description << '\n';
+        for (std::size_t i = 0; i < transactions.size(); i++){ // const Transaction& transaction : transactions
+            std::cout << "#" << i+1 << " "
+                      << transactions[i].type
+                      << ": $" << std::fixed << std::setprecision(2) << transactions[i].amount
+                      << "   " << transactions[i].category
+                      << "   " << transactions[i].description << '\n';
         }
 
     }
 
+    
+    std::cout << "\n Press Enter to return to menu \n";
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get();  
 
+}
+
+void saveTransactions(const std::vector<Transaction>& transactions) {
+    std::ofstream outFile("transactions.txt");
+
+    if(!outFile.is_open()) {
+        std::cerr << "File failed to open \n";
+        return;
+    }
+
+    for (std::size_t i = 0; i < transactions.size(); i++){ // const Transaction& transaction : transactions
+            outFile   << transactions[i].type
+                      << "," << std::fixed << std::setprecision(2) << transactions[i].amount
+                      << "," << transactions[i].category
+                      << "," << transactions[i].description << '\n';
+        }
+
+    outFile.close();
+}
+
+void loadTransactions(std::vector<Transaction>& transactions, double& total) {
+    std::ifstream inFile("transactions.txt");
+    std::string line;
+    total = 0;
+
+    if(!inFile.is_open()) {
+        std::cerr << "File failed to open \n";
+        return;
+    }
+
+    while(std::getline(inFile, line)) {  
+        
+        std::string type;
+        std::string amountHold;
+        double amount;
+        std::string category;
+        std::string description;
+
+
+        std::stringstream ss(line);
+
+        std::getline(ss, type, ',');
+        std::getline(ss, amountHold, ',');
+        amount = std::stod(amountHold);
+        std::getline(ss, category, ',');
+        std::getline(ss, description);
+
+        Transaction newTransaction;
+        newTransaction.type = type;
+        newTransaction.amount = amount;
+        newTransaction.category = category;
+        newTransaction.description = description;
+
+        if(newTransaction.type == "Income") {
+            total += amount;
+        } else if(newTransaction.type == "Expense") {
+            total -= amount;
+        }
+
+        transactions.push_back(newTransaction);
+
+    }
+
+    inFile.close();
+    
 }
