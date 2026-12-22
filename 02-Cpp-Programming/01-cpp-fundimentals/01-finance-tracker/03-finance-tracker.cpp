@@ -20,9 +20,12 @@ struct Transaction {
 };
 void displayTransactions(const std::vector<Transaction>& transactions);
 void displaySummary(const std::vector<Transaction>& transactions);
+void printTransactions(const std::vector<Transaction>& transactions);
 
 void saveTransactions(const std::vector<Transaction>& transactions);
 void loadTransactions(std::vector<Transaction>& transactions, double& total); // Note no cost because vector needs to be altered
+void deleteTransaction(std::vector<Transaction>& transactions, double& total);
+
 
 
 int main() {
@@ -114,7 +117,13 @@ int main() {
             displaySummary(transactions);
             continue;
         
-        }else if (input == "5") {
+        } else if (input == "5") {
+            
+            printTransactions(transactions);
+            deleteTransaction(transactions, total);
+            continue;
+            ;
+        } else if (input == "6") {
             std::cout << "Have a Great day!";
             saveTransactions(transactions);
             break;
@@ -134,13 +143,14 @@ std::string menu() {
               << "2. Add expense \n"
               << "3. View transaction history \n"
               << "4. View transaction summary \n"
-              << "5. Exit \n" << '\n'
+              << "5. Delete transactions \n"
+              << "6. Exit \n" << '\n'
               << "Select: ";
               std::cin >> getInput;
-              if(getInput == "1" || getInput == "2" || getInput == "3" || getInput == "4" || getInput == "5") {
+              if(getInput == "1" || getInput == "2" || getInput == "3" || getInput == "4" || getInput == "5" || getInput == "6") {
                 return getInput;
               } else {
-                std::cout << "Invalid Input, please only type an intager 1-4 \n";
+                std::cout << "Invalid Input, please only type an intager 1-6 \n";
                 continue;
               }
 
@@ -228,11 +238,11 @@ std::string getCategory(std::string categoryType) {
 
 }
 
-// const to prevent altering the vector and '&' to prevent copying the whole vector, just adds a reference
-void displayTransactions(const std::vector<Transaction>& transactions){
+// Prints transactions in chronological order, includes type, category, and description
+void printTransactions(const std::vector<Transaction>& transactions) {
 
     if (transactions.empty()) {
-        std::cout << "No transactions recoreded.";
+                std::cout << "No transactions recoreded.";
 
     } else {
 
@@ -247,7 +257,13 @@ void displayTransactions(const std::vector<Transaction>& transactions){
 
     }
 
-    
+}
+
+// const to prevent altering the vector and '&' to prevent copying the whole vector, just adds a reference
+void displayTransactions(const std::vector<Transaction>& transactions){
+
+    printTransactions(transactions);
+        
     std::cout << "\n Press Enter to return to menu \n";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();  
@@ -298,7 +314,13 @@ void loadTransactions(std::vector<Transaction>& transactions, double& total) {
 
         std::getline(ss, type, ',');
         std::getline(ss, amountHold, ',');
-        amount = std::stod(amountHold);
+
+        try {
+            amount = std::stod(amountHold);
+        } catch (...) {
+            std::cerr << "An unknown error has occured";
+            continue;
+        }
         std::getline(ss, category, ',');
         std::getline(ss, description);
 
@@ -322,6 +344,7 @@ void loadTransactions(std::vector<Transaction>& transactions, double& total) {
     
 }
 
+// Prints Income, Expenses, and acategories for each along with amount, uses maps
 void displaySummary(const std::vector<Transaction>& transactions) {
 
     double incomeTotal = 0;
@@ -333,7 +356,7 @@ void displaySummary(const std::vector<Transaction>& transactions) {
     for(const Transaction& transaction : transactions) {
         if(transaction.type == "Income") {
             incomeTotal += transaction.amount;
-            income[transaction.category] += transaction.amount;
+            income[transaction.category] += transaction.amount; // Uses a map to easily match categories and amounts
         } else if(transaction.type == "Expense") {
             expenseTotal += transaction.amount;
             expenses[transaction.category] += transaction.amount;
@@ -362,4 +385,41 @@ void displaySummary(const std::vector<Transaction>& transactions) {
     std::cin.get(); 
 
 
+}
+
+// Allows users to delete one transaction at a time useing .erase() and iterator variable type
+void deleteTransaction(std::vector<Transaction>& transactions, double& total) {
+
+    int position = 0;
+    
+    while(1) {
+
+        if(transactions.empty()) {
+            return;
+        }
+
+        std::cout << "Enter transaction number of transaction to delete: ";
+        std::cin >> position;
+
+        if(std::cin.fail() || position <= 0 || position > transactions.size()) {
+                    std::cout << "Invalid Input, Try again \n";
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    continue;
+                } else {
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    break;
+                }
+
+    }
+
+    if(transactions[position - 1].type == "Income") {
+        total -= transactions[position - 1].amount;
+    } else if(transactions[position - 1].type == "Expense") {
+        total += transactions[position - 1].amount;
+    }
+
+    std::cout << '\n';
+
+    transactions.erase(transactions.begin() + position - 1);
 }

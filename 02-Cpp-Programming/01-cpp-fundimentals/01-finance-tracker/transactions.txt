@@ -1,0 +1,5 @@
+Income,1500.00,Salary,Monthly Paycheck
+Income,100.00,Salary,paycheck
+Expense,30.00,Food,Chipotle
+Expense,20.00,Other,Gas
+Income,20.00,Other,Service
